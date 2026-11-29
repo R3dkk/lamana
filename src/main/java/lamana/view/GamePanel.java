@@ -26,7 +26,6 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-/** Responsive Java2D battle lane with built-in art and optional resource images. */
 public class GamePanel extends JPanel {
     private static final BufferedImage ARENA_IMAGE = loadArenaImage();
     private static final long ANIMATION_FRAME_MS = 110L;

@@ -6,11 +6,6 @@ import lamana.model.animal.AttackContext;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Ayam — hewan melee level 1.
- * Special: 20% chance Double Strike (serangan 2x).
- * POLYMORPHISM: override attack() dengan perilaku unik.
- */
 public class Ayam extends MeleeAnimal implements SpecialAbility {
 
     public Ayam() {

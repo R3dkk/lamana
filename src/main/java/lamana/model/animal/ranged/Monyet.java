@@ -5,11 +5,6 @@ import lamana.contract.SpecialAbility;
 import lamana.model.animal.Animal;
 import lamana.model.animal.AttackContext;
 
-/**
- * Monyet — hewan ranged level 2.
- * Special: Banana Splash — serang target utama + enemy kedua di belakang dengan damage/2.
- * POLYMORPHISM: override attack() dengan perilaku unik (AoE chaining).
- */
 public class Monyet extends RangedAnimal implements SpecialAbility {
 
     public Monyet() {
@@ -21,7 +16,6 @@ public class Monyet extends RangedAnimal implements SpecialAbility {
         if (target == null || target.isDefeated() || isDefeated()) return false;
         if (distance < 0 || distance > getRange()) return false;
 
-        // Serang target utama
         target.takeDamage(getDamage());
 
         // Banana Splash: cari enemy kedua di belakang target

@@ -5,10 +5,6 @@ import lamana.core.GameConfig;
 import lamana.model.animal.Animal;
 import lamana.model.animal.AttackContext;
 
-/**
- * Abstraksi hewan tank: durabilitas tinggi (default range = 1).
- * OOP Inheritance: HeavyAnimal extends Animal.
- */
 public abstract class HeavyAnimal extends Animal {
     private final int requiredBaseLevel;
 

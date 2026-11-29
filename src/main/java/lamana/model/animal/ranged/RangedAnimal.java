@@ -5,10 +5,6 @@ import lamana.core.GameConfig;
 import lamana.model.animal.Animal;
 import lamana.model.animal.AttackContext;
 
-/**
- * Abstraksi hewan penyerang jarak jauh (range configurable).
- * OOP Inheritance: RangedAnimal extends Animal.
- */
 public abstract class RangedAnimal extends Animal {
     private final int requiredBaseLevel;
 

@@ -6,15 +6,6 @@ import lamana.core.GameConfig;
 import lamana.model.animal.Animal;
 import lamana.model.economy.MoneyExp;
 
-/**
- * Base (markas) milik pemain atau musuh.
- * Implements Attackable (bisa diserang) dan Upgradable (bisa di-upgrade).
- *
- * OOP Pillars:
- * - Encapsulation: semua field private
- * - Polymorphism: Base berlaku sebagai Attackable ketika diserang unit
- * - Abstraction: via interface Attackable & Upgradable
- */
 public class Base implements Attackable, Upgradable {
 
     private int hp;
@@ -23,9 +14,6 @@ public class Base implements Attackable, Upgradable {
     private final Turret turret;
     private final double position;
 
-    /**
-     * @param position koordinat Base di lane [0, LANE_LENGTH]
-     */
     public Base(double position) {
         if (position < 0 || position > GameConfig.LANE_LENGTH) {
             throw new IllegalArgumentException(
@@ -38,7 +26,6 @@ public class Base implements Attackable, Upgradable {
         this.turret = new Turret();
     }
 
-    // ── Attackable ────────────────────────────────────────────────────────────
 
     @Override
     public void takeDamage(int amount) {
@@ -68,7 +55,6 @@ public class Base implements Attackable, Upgradable {
         return position;
     }
 
-    // ── Upgradable ────────────────────────────────────────────────────────────
 
     @Override
     public int getLevel() {
@@ -89,7 +75,7 @@ public class Base implements Attackable, Upgradable {
         int expNeeded = getExpNeededForNextLevel();
         resources.spendExp(expNeeded);
         level++;
-        turret.setLevel(level); // sync turret level
+        turret.setLevel(level);
         return true;
     }
 
@@ -100,26 +86,17 @@ public class Base implements Attackable, Upgradable {
         }
     }
 
-    // ── Building-specific ────────────────────────────────────────────────────
 
     public Turret getTurret() {
         return turret;
     }
 
-    /**
-     * @return EXP yang dibutuhkan untuk naik level, 0 jika sudah max.
-     */
     public int getExpNeededForNextLevel() {
         switch (level) {
-            case 1: return GameConfig.EXP_FOR_LEVEL_2;   // 100
-            case 2: return GameConfig.EXP_FOR_LEVEL_3;   // 200
-            default: return 0;
+            case 1: return GameConfig.EXP_FOR_LEVEL_2;            case 2: return GameConfig.EXP_FOR_LEVEL_3;            default: return 0;
         }
     }
 
-    /**
-     * Cek apakah Base bisa spawn Animal dengan resource yang ada.
-     */
     public boolean canSpawn(Animal animal, MoneyExp resources) {
         if (animal == null || resources == null) return false;
         if (isDefeated()) return false;
@@ -127,16 +104,11 @@ public class Base implements Attackable, Upgradable {
         return resources.getMoney() >= animal.getCost();
     }
 
-    /**
-     * Spawn Animal — potong gold dari resources.
-     * @return false jika gagal (tidak cukup gold / level tidak memenuhi / Base hancur)
-     */
     public boolean spawnAnimal(Animal animal, MoneyExp resources) {
         if (!canSpawn(animal, resources)) return false;
         return resources.spendMoney(animal.getCost());
     }
 
-    /** Alias untuk isDefeated(), dipakai oleh controller. */
     public boolean isDestroyed() {
         return isDefeated();
     }

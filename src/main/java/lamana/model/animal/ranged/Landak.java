@@ -4,11 +4,6 @@ import lamana.contract.Attackable;
 import lamana.contract.SpecialAbility;
 import lamana.model.animal.AttackContext;
 
-/**
- * Landak — hewan ranged level 1.
- * Special: Quill Range +1 (jangkauan efektif +1 melebihi range normal).
- * POLYMORPHISM: override attack() dengan perilaku unik.
- */
 public class Landak extends RangedAnimal implements SpecialAbility {
 
     public Landak() {

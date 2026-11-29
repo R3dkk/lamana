@@ -44,7 +44,6 @@ public class GameController {
         if (deltaMs < 0) throw new IllegalArgumentException("Delta tidak boleh negatif.");
         if (state != GameState.PLAYING) return;
 
-        // Passive income player
         passiveIncomeTimerMs += deltaMs;
         while (passiveIncomeTimerMs >= GameConfig.PASSIVE_INCOME_INTERVAL_MS) {
             passiveIncomeTimerMs -= GameConfig.PASSIVE_INCOME_INTERVAL_MS;
@@ -53,13 +52,10 @@ public class GameController {
 
         updatePlayerSpawnQueue(deltaMs);
 
-        // Enemy AI update (AI spawns + passive income)
         enemyAI.update(deltaMs);
 
-        // Battle lane update (movement + combat)
         battleLane.update(deltaMs);
 
-        // Cek kondisi menang/kalah
         updateGameState();
     }
 
@@ -148,7 +144,6 @@ public class GameController {
         return success;
     }
 
-    /** Grants extra resources for manual testing. */
     public boolean grantTestingResources() {
         if (state != GameState.PLAYING) return false;
         playerResources.addMoney(10_000);
@@ -156,7 +151,6 @@ public class GameController {
         return true;
     }
 
-    // Getters
     public EnemyAIController getEnemyAI() { return enemyAI; }
     public Base getPlayerBase() { return playerBase; }
     public Base getEnemyBase() { return enemyBase; }

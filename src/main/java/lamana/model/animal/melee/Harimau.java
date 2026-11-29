@@ -6,11 +6,6 @@ import lamana.model.animal.AttackContext;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Harimau — hewan melee level 2.
- * Special: 30% chance Critical Claws (damage * 2).
- * POLYMORPHISM: override attack() dengan perilaku unik.
- */
 public class Harimau extends MeleeAnimal implements SpecialAbility {
 
     public Harimau() {

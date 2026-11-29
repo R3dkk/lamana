@@ -14,7 +14,6 @@ import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Icon-only unit queue with a thin spawn progress strip. */
 public class SpawnQueuePanel extends JPanel {
     private final List<JLabel> slots = new ArrayList<>();
     private final JProgressBar cooldownBar;

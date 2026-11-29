@@ -9,7 +9,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Path2D;
 
-/** Small, flat icons used by the game controls and resource bar. */
 final class UiIcon implements Icon {
     enum Type { GOLD, EXP, UPGRADE, PAUSE, PLAY, RESTART, DIFFICULTY }
 

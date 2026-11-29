@@ -17,7 +17,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** Shared art helpers. PNGs in resources/assets override the built-in vector art. */
 final class GameArt {
     private static final Map<String, BufferedImage> IMAGE_CACHE = new HashMap<>();
     private static final Map<String, BufferedImage[]> FRAME_CACHE = new HashMap<>();
@@ -200,7 +199,6 @@ final class GameArt {
             g.drawLine(x + 15, y + 68, x + width - 15, y + 68);
         }
 
-        // Mounted Turret / Meriam pertahanan di atas benteng (sesuai komposisi Base -> Turret)
         drawMountedTurret(g, centerX, y, width, playerSide, level, firing);
         g.dispose();
     }
@@ -270,7 +268,6 @@ final class GameArt {
         try (InputStream stream = GameArt.class.getResourceAsStream(resourcePath)) {
             if (stream != null) loaded = ImageIO.read(stream);
         } catch (IOException ignored) {
-            // Keep the vector fallback if an optional art file cannot be read.
         }
         IMAGE_CACHE.put(resourcePath, loaded);
         return loaded;

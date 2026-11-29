@@ -5,11 +5,6 @@ import lamana.contract.SpecialAbility;
 import lamana.model.animal.AttackContext;
 import lamana.model.animal.heavy.HeavyAnimal;
 
-/**
- * Naga — hewan ranged level 3.
- * Special: Fireball (Ignore 50% armor / 1.5x damage vs target berarmor).
- * POLYMORPHISM: override attack() dengan bonus damage terhadap target HeavyAnimal/berarmor.
- */
 public class Naga extends RangedAnimal implements SpecialAbility {
 
     public Naga() {

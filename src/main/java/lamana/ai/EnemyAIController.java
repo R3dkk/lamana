@@ -11,10 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * AI controller for the enemy faction.
- * Handles passive income, spawn evaluation, and difficulty scaling.
- */
 public class EnemyAIController {
 
     private final Base enemyBase;
@@ -46,23 +42,15 @@ public class EnemyAIController {
         return difficulty;
     }
 
-    /**
-     * Called every game tick with elapsed time.
-     * Handles passive income and periodic spawn evaluation.
-     *
-     * @param deltaMs time since last update in ms
-     */
     public void update(long deltaMs) {
         if (deltaMs < 0) return;
 
-        // Passive income every 1000ms
         passiveIncomeTimerMs += deltaMs;
         while (passiveIncomeTimerMs >= GameConfig.PASSIVE_INCOME_INTERVAL_MS) {
             passiveIncomeTimerMs -= GameConfig.PASSIVE_INCOME_INTERVAL_MS;
             enemyResources.addMoney(GameConfig.ENEMY_PASSIVE_INCOME);
         }
 
-        // Eval interval depends on difficulty
         long evalInterval;
         switch (difficulty) {
             case EASY:
@@ -86,19 +74,12 @@ public class EnemyAIController {
         }
     }
 
-    /**
-     * Attempts to spawn an enemy animal into the lane.
-     *
-     * @param lane the battle lane to add the enemy to
-     * @return true if an enemy was successfully spawned
-     */
     public boolean spawnEnemy(BattleLane lane) {
         if (enemyBase == null || enemyBase.isDestroyed()) return false;
 
         List<String> availableTypes = UnitFactory.getTypesForLevel(enemyBase.getLevel());
         if (availableTypes.isEmpty()) return false;
 
-        // Filter to affordable types
         List<String> affordable = new ArrayList<>();
         for (String type : availableTypes) {
             try {
@@ -107,13 +88,11 @@ public class EnemyAIController {
                     affordable.add(type);
                 }
             } catch (IllegalArgumentException e) {
-                // skip unknown types
             }
         }
 
         if (affordable.isEmpty()) return false;
 
-        // Pick random affordable type
         String chosen = affordable.get(ThreadLocalRandom.current().nextInt(affordable.size()));
         Animal animal;
         try {

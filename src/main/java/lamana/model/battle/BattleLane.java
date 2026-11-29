@@ -12,12 +12,6 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Mengatur pergerakan unit, jarak antrean, serangan polimorfis,
- * turret firing, dan reward kill di satu jalur pertempuran horizontal.
- *
- * Menggunakan dua instance Base (tanpa Tower).
- */
 public class BattleLane {
 
     private final Base playerBase;
@@ -64,7 +58,6 @@ public class BattleLane {
         }
         turretShotsThisUpdate.clear();
 
-        // 1. Advance stun & cooldown timers
         for (Animal a : playerUnits) {
             a.advanceStun(deltaTimeMillis);
             a.advanceCooldown(deltaTimeMillis);
@@ -76,23 +69,18 @@ public class BattleLane {
             a.advanceAttackAnimation(deltaTimeMillis);
         }
 
-        // 2. Pergerakan unit dengan delta time & spacing
         moveAllUnits(deltaTimeMillis / 1000.0);
 
-        // 3. Serangan unit (Polymorphism: animal.attack via dynamic dispatch)
         performUnitAttacks();
 
-        // 4. Update Turret pertahanan masing-masing base
         updateTurrets(deltaTimeMillis);
 
-        // 5. Bersihkan unit yang kalah & beri reward
         removeDefeated();
     }
 
     private void moveAllUnits(double deltaSeconds) {
         if (deltaSeconds <= 0) return;
 
-        // Catat posisi lama sebelum dipindahkan untuk mendeteksi pergerakan nyata
         Map<Animal, Double> oldPositions = new IdentityHashMap<>();
         for (Animal a : playerUnits) {
             a.setMovedThisTick(false);
@@ -108,11 +96,9 @@ public class BattleLane {
 
         preventFrontUnitsFromCrossing(proposedPlayerPositions, proposedEnemyPositions);
 
-        // Terapkan posisi baru
         applyPositionsWithSpacing(playerUnits, proposedPlayerPositions, true);
         applyPositionsWithSpacing(enemyUnits, proposedEnemyPositions, false);
 
-        // Set movedThisTick hanya jika posisi benar-benar berubah setelah spacing
         for (Animal a : playerUnits) {
             Double oldPos = oldPositions.get(a);
             if (oldPos != null && Math.abs(oldPos - a.getPosition()) > 0.0001) {
@@ -146,7 +132,6 @@ public class BattleLane {
             double newPosition;
 
             if (target == null) {
-                // Menuju base musuh
                 if (movingRight) {
                     double stopPosition = GameConfig.LANE_LENGTH
                             - unit.getRange() - unit.getCollisionRadius();
@@ -251,17 +236,11 @@ public class BattleLane {
         return nearest;
     }
 
-    /**
-     * Mengeksekusi serangan unit menggunakan dynamic dispatch polymorphism.
-     * Tidak ada "if (a instanceof Ayam)" di sini!
-     */
     private void performUnitAttacks() {
         AttackContext playerCtx = new AttackContext(new ArrayList<>(enemyUnits), true);
         AttackContext enemyCtx  = new AttackContext(new ArrayList<>(playerUnits), false);
 
-        // Player units attack
         for (Animal attacker : playerUnits) {
-            // FITUR BARU: Cek hasMovedThisTick(), jika true maka skip (tidak boleh serang)
             if (attacker.isDefeated() || attacker.isStunned() || !attacker.isReadyToAttack() || attacker.hasMovedThisTick()) continue;
 
             Animal targetAnimal = findNearestOpponentAhead(attacker, enemyUnits, true);
@@ -286,9 +265,7 @@ public class BattleLane {
             }
         }
 
-        // Enemy units attack
         for (Animal attacker : enemyUnits) {
-            // FITUR BARU: Cek hasMovedThisTick()
             if (attacker.isDefeated() || attacker.isStunned() || !attacker.isReadyToAttack() || attacker.hasMovedThisTick()) continue;
 
             Animal targetAnimal = findNearestOpponentAhead(attacker, playerUnits, false);
@@ -319,7 +296,6 @@ public class BattleLane {
         pt.advance(deltaTimeMillis);
         et.advance(deltaTimeMillis);
 
-        // Player turret fires at nearest enemy in range
         if (pt.isReadyToFire()) {
             Animal target = findNearestEnemyToPlayerBase();
             if (target != null && target.getPosition() <= pt.getRange()) {
@@ -329,7 +305,6 @@ public class BattleLane {
             }
         }
 
-        // Enemy turret fires at nearest player unit in range
         if (et.isReadyToFire()) {
             Animal target = findNearestPlayerToEnemyBase();
             if (target != null && (GameConfig.LANE_LENGTH - target.getPosition()) <= et.getRange()) {
@@ -363,7 +338,6 @@ public class BattleLane {
     }
 
     public void removeDefeated() {
-        // Player defeated -> reward enemy
         for (Animal a : playerUnits) {
             if (a.isDefeated()) {
                 enemyResources.addMoney(a.getRewardMoney());
@@ -372,7 +346,6 @@ public class BattleLane {
         }
         playerUnits.removeIf(Animal::isDefeated);
 
-        // Enemy defeated -> reward player
         for (Animal a : enemyUnits) {
             if (a.isDefeated()) {
                 playerResources.addMoney(a.getRewardMoney());
@@ -382,7 +355,6 @@ public class BattleLane {
         enemyUnits.removeIf(Animal::isDefeated);
     }
 
-    // Getters
     public List<Animal> getPlayerAnimals() {
         return new ArrayList<>(playerUnits);
     }

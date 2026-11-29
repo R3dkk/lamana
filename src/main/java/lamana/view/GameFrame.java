@@ -1,6 +1,7 @@
 package lamana.view;
 
 import lamana.ai.EnemyDifficulty;
+import lamana.audio.BackgroundMusic;
 import lamana.controller.GameController;
 import lamana.core.GameConfig;
 import lamana.core.GameState;
@@ -30,7 +31,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Single-window battle screen for Animal War. */
 public class GameFrame extends JFrame {
     private static final int BUTTON_ICON_SIZE = 28;
     private static final Color BACKGROUND = new Color(17, 25, 28);
@@ -43,6 +43,7 @@ public class GameFrame extends JFrame {
     private final HUDPanel hudPanel;
     private final SpawnQueuePanel spawnQueuePanel;
     private final GamePanel gamePanel;
+    private final BackgroundMusic backgroundMusic = new BackgroundMusic();
     private final List<UnitCard> unitCards = new ArrayList<>();
     private final JButton upgradeButton;
     private final JButton pauseButton;
@@ -74,6 +75,7 @@ public class GameFrame extends JFrame {
         cardsGrid = new JPanel(new GridLayout(1, 3, 6, 0));
 
         setupUI();
+        backgroundMusic.playLoop();
         installTestingShortcuts();
         updateUnitCards();
         applyDifficulty();
@@ -100,6 +102,10 @@ public class GameFrame extends JFrame {
         setLocationRelativeTo(null);
         setVisible(true);
         addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent e) {
+                backgroundMusic.close();
+            }
+
             @Override public void windowClosed(WindowEvent e) {
                 if (gameTimer != null) gameTimer.stop();
             }
@@ -215,6 +221,8 @@ public class GameFrame extends JFrame {
         pauseButton.setToolTipText(paused ? "Lanjutkan" : "Jeda");
         pauseButton.getAccessibleContext().setAccessibleName(paused ? "Lanjutkan" : "Jeda");
         gamePanel.setPaused(paused);
+        if (paused) backgroundMusic.pause();
+        else backgroundMusic.playLoop();
     }
 
     private void restartGame() {

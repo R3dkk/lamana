@@ -2,15 +2,6 @@ package lamana.model.animal;
 
 import lamana.contract.Attackable;
 
-/**
- * Base class abstrak untuk semua unit hewan di arena.
- *
- * OOP Pillars demonstrated:
- * - Abstraction: class abstract + method attack() abstract
- * - Encapsulation: semua field private, akses via getter terkontrol
- * - Inheritance: MeleeAnimal/RangedAnimal/HeavyAnimal extends Animal
- * - Polymorphism: setiap subclass override attack() dengan perilaku UNIK
- */
 public abstract class Animal implements Attackable {
     private final String name;
     private final int maxHp;
@@ -23,11 +14,9 @@ public abstract class Animal implements Attackable {
     private final int rewardMoney;
     private final int rewardExp;
     private double position;
-    // Per-unit attack cooldown (Polymorphism proof: tidak ada global timer)
     private long attackCooldownMs;
     private long attackTimerMs;
     private long attackAnimationRemainingMs;
-    // Efek status
     private long stunRemainingMs;
 
     protected Animal(
@@ -65,7 +54,6 @@ public abstract class Animal implements Attackable {
         this.stunRemainingMs = 0;
     }
 
-    // Getters (Encapsulation)
     public String getName() { return name; }
     @Override public int getHp() { return hp; }
     @Override public int getMaxHp() { return maxHp; }
@@ -86,7 +74,6 @@ public abstract class Animal implements Attackable {
         return baseLevel >= getRequiredBaseLevel();
     }
 
-    // Encapsulation: takeDamage dengan validasi, bisa di-override (KuraKura)
     @Override
     public void takeDamage(int amount) {
         if (amount <= 0) throw new IllegalArgumentException("Damage harus > 0.");
@@ -96,7 +83,6 @@ public abstract class Animal implements Attackable {
     @Override
     public boolean isDefeated() { return hp == 0; }
 
-    // Stun management
     public boolean isStunned() { return stunRemainingMs > 0; }
     public void applyStun(long durationMs) {
         stunRemainingMs = Math.max(stunRemainingMs, durationMs);
@@ -105,7 +91,6 @@ public abstract class Animal implements Attackable {
         stunRemainingMs = Math.max(0, stunRemainingMs - deltaMs);
     }
 
-    // Per-unit cooldown management
     public void advanceCooldown(long deltaMs) {
         attackTimerMs = Math.min(attackCooldownMs, attackTimerMs + deltaMs);
     }
@@ -120,16 +105,6 @@ public abstract class Animal implements Attackable {
         attackAnimationRemainingMs = Math.max(0, attackAnimationRemainingMs - deltaMs);
     }
 
-    /**
-     * POLYMORPHISM RUNTIME — wajib override di setiap subclass konkret.
-     * Setiap hewan memiliki perilaku attack() yang UNIK dan berbeda.
-     * Dipanggil oleh CombatSystem via dynamic dispatch.
-     *
-     * @param target   entitas yang diserang (Animal ATAU Base — via Attackable)
-     * @param distance jarak unit ke target
-     * @param context  konteks jalur untuk efek AoE/knockback
-     * @return true jika serangan berhasil
-     */
     public abstract boolean attack(Attackable target, double distance, AttackContext context);
 
     public boolean hasMovedThisTick() { return movedThisTick; }

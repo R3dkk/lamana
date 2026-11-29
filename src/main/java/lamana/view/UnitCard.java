@@ -15,7 +15,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.Locale;
 
-/** Compact unit button: sprite and cost, with details available on hover. */
 public class UnitCard extends JButton {
     private static final Color CARD = new Color(29, 41, 44);
     private final String unitType;

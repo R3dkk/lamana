@@ -16,7 +16,6 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.Locale;
 
-/** Compact resource row: icons, values, and a single progress strip. */
 public class HUDPanel extends JPanel {
     private static final Color GOLD = new Color(232, 187, 91);
     private static final Color EXP = new Color(116, 204, 160);

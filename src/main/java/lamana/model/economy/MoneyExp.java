@@ -1,9 +1,5 @@
 package lamana.model.economy;
 
-/**
- * Mengelola ekonomi satu tim (Gold dan EXP).
- * OOP Encapsulation: semua field private, akses via method dengan validasi ketat.
- */
 public class MoneyExp {
     private int money;
     private int exp;

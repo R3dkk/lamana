@@ -5,10 +5,6 @@ import lamana.core.GameConfig;
 import lamana.model.animal.Animal;
 import lamana.model.animal.AttackContext;
 
-/**
- * Abstraksi hewan petarung jarak dekat (default range = 1).
- * OOP Inheritance: MeleeAnimal extends Animal, konkret extends MeleeAnimal.
- */
 public abstract class MeleeAnimal extends Animal {
     private final int requiredBaseLevel;
 
@@ -35,7 +31,6 @@ public abstract class MeleeAnimal extends Animal {
     @Override
     public double getCollisionRadius() { return 1.5; }
 
-    /** Default melee attack — subclass dapat override untuk perilaku unik. */
     @Override
     public boolean attack(Attackable target, double distance, AttackContext context) {
         if (target == null || target.isDefeated() || isDefeated()) return false;

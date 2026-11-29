@@ -2,10 +2,6 @@ package lamana.model.building;
 
 import lamana.core.GameConfig;
 
-/**
- * Turret milik Base — menyerang unit musuh yang masuk dalam jangkauan.
- * Level 1-3 meningkatkan damage dan kecepatan tembak.
- */
 public class Turret {
 
     private int level;

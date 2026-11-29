@@ -4,11 +4,6 @@ import lamana.contract.Attackable;
 import lamana.contract.SpecialAbility;
 import lamana.model.animal.AttackContext;
 
-/**
- * Centaur — hewan heavy level 3.
- * Special: Executioner Strike (+50% dmg jika HP target < 30%).
- * POLYMORPHISM: override attack() dengan finisher execute.
- */
 public class Centaur extends HeavyAnimal implements SpecialAbility {
 
     public Centaur() {
