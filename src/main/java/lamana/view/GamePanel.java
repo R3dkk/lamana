@@ -12,11 +12,9 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -99,73 +97,9 @@ public class GamePanel extends JPanel {
     }
 
     private void drawBackdrop(Graphics2D g, int width, int height) {
-        if (ARENA_IMAGE != null) {
-            g.drawImage(ARENA_IMAGE, 0, 0, width, height, null);
-            g.setColor(new Color(12, 29, 35, 32));
-            g.fillRect(0, 0, width, height);
-            return;
-        }
-
-        g.setPaint(new GradientPaint(0, 0, new Color(143, 196, 185),
-                0, height, new Color(49, 91, 75)));
+        g.drawImage(ARENA_IMAGE, 0, 0, width, height, null);
+        g.setColor(new Color(12, 29, 35, 32));
         g.fillRect(0, 0, width, height);
-
-        // Soft afternoon sun and clouds.
-        g.setColor(new Color(255, 228, 156, 130));
-        g.fill(new Ellipse2D.Double(width * .76, height * .08, 100, 100));
-        drawCloud(g, (int) (width * .14), (int) (height * .16), 1f);
-        drawCloud(g, (int) (width * .48), (int) (height * .22), .72f);
-
-        // Far hills and layered Indonesian forest silhouettes.
-        g.setColor(new Color(102, 156, 125, 190));
-        int[] farX = {0, (int) (width * .14), (int) (width * .27), (int) (width * .42),
-                (int) (width * .58), (int) (width * .74), width};
-        int[] farY = {(int) (height * .56), (int) (height * .42), (int) (height * .57),
-                (int) (height * .43), (int) (height * .58), (int) (height * .45), (int) (height * .56)};
-        g.fillPolygon(farX, farY, farX.length);
-        g.setColor(new Color(52, 111, 85, 220));
-        int[] nearX = {0, (int) (width * .11), (int) (width * .22), (int) (width * .36),
-                (int) (width * .51), (int) (width * .67), (int) (width * .83), width};
-        int[] nearY = {(int) (height * .65), (int) (height * .49), (int) (height * .63),
-                (int) (height * .50), (int) (height * .66), (int) (height * .51),
-                (int) (height * .62), (int) (height * .50)};
-        g.fillPolygon(nearX, nearY, nearX.length);
-
-        // Ground fades into the horizon so units and lane stay legible.
-        int horizon = (int) (height * .56);
-        g.setPaint(new GradientPaint(0, horizon, new Color(78, 137, 95, 185),
-                0, height, new Color(37, 81, 59, 250)));
-        g.fillRect(0, horizon, width, height - horizon);
-        drawFoliage(g, width, height);
-    }
-
-    private static void drawCloud(Graphics2D g, int x, int y, float scale) {
-        Graphics2D cloud = (Graphics2D) g.create();
-        cloud.translate(x, y);
-        cloud.scale(scale, scale);
-        cloud.setColor(new Color(237, 246, 225, 105));
-        cloud.fillRoundRect(0, 13, 104, 28, 20, 20);
-        cloud.fillOval(19, 0, 36, 36);
-        cloud.fillOval(43, 5, 39, 34);
-        cloud.dispose();
-    }
-
-    private static void drawFoliage(Graphics2D g, int width, int height) {
-        int baseY = (int) (height * .68);
-        for (int side = 0; side < 2; side++) {
-            int x = side == 0 ? 0 : width - 115;
-            g.setColor(new Color(25, 77, 56, 180));
-            for (int i = 0; i < 6; i++) {
-                int leafX = x + (side == 0 ? i * 18 : i * 18);
-                int leafY = baseY - (i % 3) * 15;
-                g.fillOval(leafX - 13, leafY - 55, 64, 88);
-            }
-            g.setColor(new Color(155, 185, 112, 130));
-            for (int i = 0; i < 4; i++) {
-                int leafX = x + 11 + i * 20;
-                g.drawArc(leafX - 10, baseY - 74 - (i % 2) * 10, 55, 82, 10, 145);
-            }
-        }
     }
 
     private void drawBases(Graphics2D g, int width, int height) {
@@ -276,10 +210,8 @@ public class GamePanel extends JPanel {
             double progress = Math.min(1.0,
                     (animationTimeMs - projectile.startedAtMs) / (double) TURRET_PROJECTILE_MS);
             int baseX = projectile.playerSide ? baseLeftX : baseRightX;
-            int baseLevel = projectile.playerSide
-                    ? game.getPlayerBase().getLevel() : game.getEnemyBase().getLevel();
             java.awt.Point muzzle = GameArt.turretMuzzlePoint(baseX, baseTopY, baseSize,
-                    projectile.playerSide, baseLevel);
+                    projectile.playerSide);
             int targetX = laneLeft + (int) Math.round(laneWidth
                     * projectile.targetPosition / GameConfig.LANE_LENGTH);
             int shotX = (int) Math.round(muzzle.x + (targetX - muzzle.x) * progress);
@@ -408,10 +340,16 @@ public class GamePanel extends JPanel {
     }
 
     private static BufferedImage loadArenaImage() {
-        try (InputStream input = GamePanel.class.getResourceAsStream("/assets/background/bg real.png")) {
-            return input == null ? null : ImageIO.read(input);
-        } catch (IOException ignored) {
-            return null;
+        InputStream resource = GamePanel.class.getResourceAsStream("/assets/background/bg real.png");
+        if (resource == null) {
+            throw new IllegalStateException("Asset tidak ditemukan: /assets/background/bg real.png");
+        }
+        try (InputStream input = resource) {
+            BufferedImage image = ImageIO.read(input);
+            if (image == null) throw new IllegalStateException("Asset latar bukan gambar yang valid.");
+            return image;
+        } catch (IOException e) {
+            throw new IllegalStateException("Gagal membaca asset latar.", e);
         }
     }
 }

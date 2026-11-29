@@ -4,6 +4,7 @@ import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import java.net.URL;
+import java.util.Objects;
 
 public final class BackgroundMusic {
     private Clip clip;
@@ -11,18 +12,15 @@ public final class BackgroundMusic {
     public void playLoop() {
         if (clip == null) {
             try {
-                URL resource = BackgroundMusic.class.getResource("/assets/audio/battle_loop.wav");
-                if (resource == null) {
-                    System.err.println("Musik latar tidak ditemukan: /assets/audio/battle_loop.wav");
-                    return;
-                }
+                URL resource = Objects.requireNonNull(
+                        BackgroundMusic.class.getResource("/assets/audio/battle_loop.wav"),
+                        "Asset musik tidak ditemukan: /assets/audio/battle_loop.wav");
                 try (AudioInputStream stream = AudioSystem.getAudioInputStream(resource)) {
                     clip = AudioSystem.getClip();
                     clip.open(stream);
                 }
             } catch (Exception e) {
-                System.err.println("Musik latar tidak bisa diputar: " + e.getMessage());
-                return;
+                throw new IllegalStateException("Gagal memuat musik latar.", e);
             }
         }
 

@@ -30,6 +30,7 @@ import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class GameFrame extends JFrame {
     private static final int BUTTON_ICON_SIZE = 28;
@@ -62,10 +63,10 @@ public class GameFrame extends JFrame {
         hudPanel = new HUDPanel();
         spawnQueuePanel = new SpawnQueuePanel();
         gamePanel = new GamePanel(game);
-        upgradeButton = makeIconButton("upgrade.png", UiIcon.Type.UPGRADE, "Upgrade markas");
-        pauseButton = makeIconButton("pause.png", UiIcon.Type.PAUSE, "Jeda");
-        restartButton = makeIconButton("restart.png", UiIcon.Type.RESTART, "Mulai ulang");
-        difficultyButton = makeIconButton("difficulty-normal.png", UiIcon.Type.DIFFICULTY,
+        upgradeButton = makeIconButton("upgrade.png", "Upgrade markas");
+        pauseButton = makeIconButton("pause.png", "Jeda");
+        restartButton = makeIconButton("restart.png", "Mulai ulang");
+        difficultyButton = makeIconButton("difficulty-normal.png",
                 "Kesulitan: Normal · klik untuk ubah");
         difficultyButton.setPreferredSize(new Dimension(112, 36));
         difficultyButton.setContentAreaFilled(false);
@@ -145,8 +146,8 @@ public class GameFrame extends JFrame {
         return command;
     }
 
-    private static JButton makeIconButton(String imageName, UiIcon.Type fallback, String tooltip) {
-        JButton button = new JButton(buttonIcon(imageName, fallback));
+    private static JButton makeIconButton(String imageName, String tooltip) {
+        JButton button = new JButton(buttonIcon(imageName));
         button.setToolTipText(tooltip);
         button.setFocusPainted(false);
         button.setContentAreaFilled(true);
@@ -159,20 +160,18 @@ public class GameFrame extends JFrame {
         return button;
     }
 
-    private static Icon buttonIcon(String imageName, UiIcon.Type fallback) {
+    private static Icon buttonIcon(String imageName) {
         java.net.URL resource = GameFrame.class.getResource("/assets/ui/buttons/" + imageName);
-        if (resource != null) {
-            Image source = new ImageIcon(resource).getImage();
-            int sourceWidth = source.getWidth(null);
-            int sourceHeight = source.getHeight(null);
-            double scale = Math.min((double) BUTTON_ICON_SIZE / sourceWidth,
-                    (double) BUTTON_ICON_SIZE / sourceHeight);
-            int width = Math.max(1, (int) Math.round(sourceWidth * scale));
-            int height = Math.max(1, (int) Math.round(sourceHeight * scale));
-            Image image = source.getScaledInstance(width, height, Image.SCALE_SMOOTH);
-            return new ImageIcon(image);
-        }
-        return new UiIcon(fallback, new Color(207, 219, 207));
+        Image source = new ImageIcon(Objects.requireNonNull(resource,
+                "Asset ikon tidak ditemukan: " + imageName)).getImage();
+        int sourceWidth = source.getWidth(null);
+        int sourceHeight = source.getHeight(null);
+        double scale = Math.min((double) BUTTON_ICON_SIZE / sourceWidth,
+                (double) BUTTON_ICON_SIZE / sourceHeight);
+        int width = Math.max(1, (int) Math.round(sourceWidth * scale));
+        int height = Math.max(1, (int) Math.round(sourceHeight * scale));
+        Image image = source.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+        return new ImageIcon(image);
     }
 
     private void updateUnitCards() {
@@ -216,8 +215,7 @@ public class GameFrame extends JFrame {
     private void togglePause() {
         if (game.getState() != GameState.PLAYING) return;
         paused = !paused;
-        pauseButton.setIcon(buttonIcon(paused ? "play.png" : "pause.png",
-                paused ? UiIcon.Type.PLAY : UiIcon.Type.PAUSE));
+        pauseButton.setIcon(buttonIcon(paused ? "play.png" : "pause.png"));
         pauseButton.setToolTipText(paused ? "Lanjutkan" : "Jeda");
         pauseButton.getAccessibleContext().setAccessibleName(paused ? "Lanjutkan" : "Jeda");
         gamePanel.setPaused(paused);
@@ -274,15 +272,14 @@ public class GameFrame extends JFrame {
         String tooltip = "Kesulitan: " + difficulty.name().charAt(0)
                 + difficulty.name().substring(1).toLowerCase() + " · klik untuk ubah";
         difficultyButton.setIcon(buttonIcon("difficulty-"
-                + difficulty.name().toLowerCase(Locale.ROOT) + ".png", UiIcon.Type.DIFFICULTY));
+                + difficulty.name().toLowerCase(Locale.ROOT) + ".png"));
         difficultyButton.setText("");
         difficultyButton.setToolTipText(tooltip);
         difficultyButton.getAccessibleContext().setAccessibleName(tooltip);
     }
 
     private void setPauseIcon(boolean isPaused) {
-        pauseButton.setIcon(buttonIcon(isPaused ? "play.png" : "pause.png",
-                isPaused ? UiIcon.Type.PLAY : UiIcon.Type.PAUSE));
+        pauseButton.setIcon(buttonIcon(isPaused ? "play.png" : "pause.png"));
         pauseButton.setToolTipText(isPaused ? "Lanjutkan" : "Jeda");
         pauseButton.getAccessibleContext().setAccessibleName(isPaused ? "Lanjutkan" : "Jeda");
     }

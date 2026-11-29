@@ -1,7 +1,7 @@
 # Animal War — 2D Strategy Battle Game
 
 Tugas Akhir Pemrograman Berorientasi Objek (PBO) — Semester 3  
-**Stack:** Java 21, Swing, Java2D, Maven, JUnit 5
+**Stack:** Java 21, Swing, Java2D, Maven
 
 ---
 
@@ -22,8 +22,7 @@ Tugas Akhir Pemrograman Berorientasi Objek (PBO) — Semester 3
 
 Setiap kali source code berubah, jalankan `run-game.cmd` dari folder proyek
 (bisa dengan klik dua kali). Script ini mengompilasi source terbaru, menyalin
-aset, memperbarui JAR, lalu membuka game. Script membutuhkan JDK 21 dan tidak
-menjalankan test.
+aset, memperbarui JAR, lalu membuka game. Script membutuhkan JDK 21.
 
 ```powershell
 .\run-game.cmd
@@ -38,9 +37,6 @@ Proyek ini sudah dilengkapi dengan Maven Wrapper (`mvnw` / `mvnw.cmd`). Cukup bu
 
 **Windows (PowerShell / Command Prompt):**
 ```powershell
-# Jalankan pengujian unit (22 test methods)
-.\mvnw.cmd test
-
 # Build executable JAR
 .\mvnw.cmd clean package
 
@@ -61,10 +57,11 @@ java -jar target/animal-war-1.0.0.jar
 Jika Maven belum terpasang di sistem:
 
 ```powershell
-# Kompilasi seluruh source code
+# Kompilasi source code
 $sources = Get-ChildItem src\main\java -Recurse -Filter *.java | ForEach-Object FullName
 New-Item -ItemType Directory -Path target\classes -Force | Out-Null
-javac -d target\classes $sources
+javac --release 21 -encoding UTF-8 -d target\classes $sources
+Copy-Item src\main\resources\* target\classes -Recurse -Force
 
 # Jalankan aplikasi Swing
 java -cp target\classes lamana.Main
@@ -77,29 +74,29 @@ antrean spawn, resource, serta kartu pasukan lengkap dengan statistik dan abilit
 Simulasi berjalan pada kecepatan tetap 0.5×. Gunakan **Jeda/Lanjutkan**,
 **Mulai ulang**, dan pilihan kesulitan AI untuk mencoba mekanik pertandingan.
 
-PNG contoh untuk arena, markas, dan tiga unit Era 1 tersedia di
-`src/main/resources/assets/`. Sprite unit transparan dirender sebagai model 2D
-tampak samping; kartu pasukan memakai PNG yang sama sebagai preview. Ganti file
-unit di lokasi yang sama untuk memasang aset buatan tim:
+Semua gambar game berada di `src/main/resources/assets/`. Kode membaca latar,
+sprite sheet unit, markas, turret, dan ikon tombol dari lokasi berikut:
 
 | Aset | Lokasi resource |
 |------|-----------------|
-| Latar arena | `assets/background/arena.png` |
-| Unit | `assets/units/ayam.png`, `landak.png`, `kurakura.png`, `harimau.png`, `monyet.png`, `badak.png`, `godzilla.png`, `naga.png`, `centaur.png` |
-| Markas | `assets/buildings/player-base.png`, `enemy-base.png` |
+| Latar arena | `assets/background/bg real.png` |
+| Animasi unit | `assets/units/<nama-hewan>/{jalan,serang,mati,spawn}.png` |
+| Markas | `assets/buildings/player-base-{1,2,3}.png`, `enemy-base-{1,2,3}.png` |
+| Turret | `assets/buildings/turret.png` |
+| Tombol | `assets/ui/buttons/` |
 
-Folder `ayam/`, `kura-kura/`, dan `landak/` berisi sprite sheet horizontal empat
-frame untuk aksi `jalan`, `serang`, `mati`, dan `spawn`. GUI memilih animasi dari
-aksi unit di battle lane; animasi berjalan saat game aktif dan berhenti saat dijeda.
+Setiap folder hewan berisi sprite sheet horizontal empat frame untuk aksi
+`jalan`, `serang`, `mati`, dan `spawn`. GUI memilih animasi dari aksi unit di
+battle lane; margin transparan tiap frame dipotong agar ukuran hewan tetap pas.
+Animasi berjalan saat game aktif dan berhenti saat dijeda.
 
-Nama file enam unit era berikutnya sudah dicantumkan pada tabel dan otomatis dibaca
-saat ditambahkan. Jika PNG belum ada atau gagal dibaca, GUI memakai bentuk 2D fallback.
+Semua gambar yang dirujuk oleh kode harus tersedia pada lokasi tersebut.
 
 ---
 
-## 3. Tema Karakter: Fauna Indonesia 🇮🇩
+## 3. Daftar Unit
 
-Seluruh 9 hewan menggunakan fauna asli kepulauan Indonesia, terbagi ke dalam 3 era kemajuan markas:
+Game memiliki sembilan jenis unit dalam tiga era:
 
 | Era | Hewan | Tipe Role | Kemampuan Khusus (*Polymorphic Trait*) |
 |:---:|-------|:---------:|----------------------------------------|
@@ -109,90 +106,54 @@ Seluruh 9 hewan menggunakan fauna asli kepulauan Indonesia, terbagi ke dalam 3 e
 | **2** | 🐆 **Harimau** | Melee | **Critical Claws:** Peluang 30% menghasilkan kerusakan ganda (2.0x DMG). |
 | **2** | 🐒 **Monyet** | Ranged | **Banana Splash:** Serangan mengenai target utama dan unit di belakangnya. |
 | **2** | 🦏 **Badak** | Heavy | **Horn Knockback:** Mendorong mundur unit lawan sejauh 1 slot jarak. |
-| **3** | godzila | Melee | **Apex Execution:** Kerusakan bertambah +50% jika target memiliki HP < 30%. |
-| **3** | naga | Ranged | **Earthquake Stomp:** Kerusakan area (AoE) ke semua lawan dalam radius 2.0 unit. |
-| **3** | centaur | Heavy | **Death Roll:** Mengunci dan melumpuhkan target (*Stun*) selama 1.5 detik. |
+| **3** | Godzilla | Melee | **Atomic Breath:** Menyerang juga musuh lain dalam radius 2 unit dari target. |
+| **3** | Naga | Ranged | **Fireball:** Damage 1,5 kali lipat terhadap unit Heavy. |
+| **3** | Centaur | Heavy | **Executioner Strike:** Damage bertambah 50% jika HP target di bawah 30%. |
 
 ---
 
-## 4. Pemetaan 4 Pilar OOP (Untuk Dosen Penguji)
+## 4. Konsep OOP di Proyek
 
-| Pilar | File Sumber | Baris | Penjelasan Teknis |
-|-------|-------------|:-----:|-------------------|
-| **Abstraction** | `contract/Attackable.java` | L12 | Interface kontrak serang — menyatukan `Animal` dan `Base` dalam satu tipe generik. |
-| **Abstraction** | `contract/Upgradable.java` | L13 | Interface kontrak progres markas tanpa membocorkan rincian internal. |
-| **Abstraction** | `model/animal/Animal.java` | L15, L122 | Abstract class induk yang mewajibkan implementasi `attack()` dan `getRequiredBaseLevel()`. |
-| **Inheritance** | `model/animal/melee/Ayam.java` | L14 | Rantai pewarisan bertingkat: `Ayam -> MeleeAnimal -> Animal -> Object`. |
-| **Inheritance** | `model/animal/heavy/KuraKura.java` | L14 | Pewarisan dari `HeavyAnimal` untuk unit tank. |
-| **Inheritance** | `model/animal/ranged/GajahSumatera.java` | L14 | Pewarisan dari `RangedAnimal` untuk unit artileri jarak jauh. |
-| **Encapsulation** | `model/animal/Animal.java` | L16–L29 | Seluruh atribut berstatus `private`. Validasi defensif pada konstruktor dan `takeDamage()`. |
-| **Encapsulation** | `model/economy/MoneyExp.java` | L10–L55 | Proteksi saldo emas dan EXP. Method `spendMoney()` mengembalikan boolean tanpa mengubah state jika saldo kurang. |
-| **Encapsulation** | `model/building/Base.java` | L20–L38 | Komposisi internal `Turret` yang tersinkronisasi saat Base naik level. |
-| **Polymorphism** | `model/animal/melee/Ayam.java` | L21 | `@Override attack()`: Logika serangan ganda 20%. |
-| **Polymorphism** | `model/animal/heavy/KuraKura.java` | L21 | `@Override takeDamage()`: Reduksi damage pasif 20%. |
-| **Polymorphism** | `model/animal/melee/HarimauSumatera.java` | L21 | `@Override attack()`: Algoritma eksekusi finisher HP rendah. |
-| **Polymorphism** | `model/battle/BattleLane.java` | L205 | Dynamic dispatch seragam: `attacker.attack(target, dist, ctx)` memanggil perilaku unik tanpa `instanceof`. |
-| **Polymorphism** | `factory/UnitFactory.java` | L48, L54 | *Compile-time Polymorphism* via method overloading: `create(type)` dan `create(type, qty)`. |
-
-*Dokumentasi detail pemetaan dapat dilihat di [docs/mapping-oop.md](docs/mapping-oop.md).*
-
----
-
-## 5. Arsitektur Sistem
-
-Aplikasi dibangun dengan prinsip **Separation of Concerns (SoC)** dan **Model-View-Controller (MVC)** yang memisahkan grafis, logika alur, dan data:
-
-```
-lamana/
-├── Main.java                        <-- Entry Point murni
-├── contract/                        <-- Interface Kontrak OOP
-│   ├── Attackable.java
-│   ├── SpecialAbility.java
-│   └── Upgradable.java
-├── core/                            <-- Konfigurasi & State
-│   ├── GameConfig.java              (Konstanta terpusat, zero magic numbers)
-│   └── GameState.java               (Enum: MENU, PLAYING, VICTORY, DEFEAT, DRAW)
-├── model/                           <-- Model Data & Entitas Game
-│   ├── animal/
-│   │   ├── Animal.java              (Abstract Base Unit)
-│   │   ├── AttackContext.java       (Context arena untuk efek AoE/Knockback)
-│   │   ├── melee/                   (MeleeAnimal, Ayam, Harimau, HarimauSumatera)
-│   │   ├── ranged/                  (RangedAnimal, Landak, Monyet, GajahSumatera)
-│   │   └── heavy/                   (HeavyAnimal, KuraKura, Badak, BuayaMuara)
-│   ├── building/
-│   │   ├── Base.java                (Markas, 2 instances: Player & Enemy)
-│   │   └── Turret.java              (Senjata pertahanan markas)
-│   ├── economy/
-│   │   └── MoneyExp.java            (Pengelola Gold & EXP tiap tim)
-│   └── battle/
-│       └── BattleLane.java          (Arena 1D, pergerakan, spacing & combat)
-├── controller/
-│   └── GameController.java          (Orkestrator alur logika permainan)
-├── ai/
-│   ├── EnemyAIController.java       (AI musuh: bayar Gold, evaluasi counter)
-│   └── EnemyDifficulty.java         (Tingkat kesulitan AI)
-├── factory/
-│   └── UnitFactory.java             (Creational Pattern & Overloading)
-└── view/                            <-- Presentasi GUI Swing & Java2D
-    ├── GameFrame.java               (Window utama, kontrol pertandingan)
-    ├── GamePanel.java               (Arena responsif dan render pasukan)
-    ├── GameArt.java                 (Pemuatan PNG dan ilustrasi fallback)
-    ├── HUDPanel.java                (HP markas, Gold, EXP, progres upgrade)
-    ├── SpawnQueuePanel.java         (Antrean spawn dan cooldown)
-    └── UnitCard.java                (Tombol spawn dengan statistik dan ability)
+```mermaid
+classDiagram
+    Attackable <|.. Animal
+    Attackable <|.. Base
+    Upgradable <|.. Base
+    Animal <|-- MeleeAnimal
+    Animal <|-- RangedAnimal
+    Animal <|-- HeavyAnimal
+    MeleeAnimal <|-- Ayam
+    MeleeAnimal <|-- Harimau
+    MeleeAnimal <|-- Godzilla
+    RangedAnimal <|-- Landak
+    RangedAnimal <|-- Monyet
+    RangedAnimal <|-- Naga
+    HeavyAnimal <|-- KuraKura
+    HeavyAnimal <|-- Badak
+    HeavyAnimal <|-- Centaur
 ```
 
+- **Abstraksi:** `Animal` menyimpan data dan perilaku umum hewan. `Attackable` menetapkan operasi yang dimiliki unit dan markas.
+- **Pewarisan:** `MeleeAnimal`, `RangedAnimal`, dan `HeavyAnimal` mewarisi `Animal`; tiap hewan mewarisi salah satu role tersebut.
+- **Enkapsulasi:** data seperti HP dan uang disimpan sebagai field `private`, lalu diubah melalui method kelasnya.
+- **Polimorfisme:** `BattleLane` memanggil `attack()` pada hewan. Implementasi yang berjalan mengikuti jenis hewannya, seperti serangan area Godzilla atau bonus damage Naga terhadap unit Heavy.
+- **Interface:** `Base` mengimplementasikan `Attackable` dan `Upgradable`; setiap hewan juga mengimplementasikan `SpecialAbility` untuk menyediakan nama kemampuannya.
+
+Rincian kelas dan kemampuannya ada di [docs/mapping-oop.md](docs/mapping-oop.md).
+Diagram lengkap ada di [docs/class-diagram.md](docs/class-diagram.md).
+
 ---
 
-## 6. Pengujian Unit (JUnit 5)
+## 5. Struktur Proyek
 
-Proyek ini memiliki **22 skenario pengujian unit** yang menguji seluruh aspek inti:
-- **`AnimalTest` (9 tests):** Membuktikan polimorfisme `attack()` Ayam (double hit), Harimau (crit), Harimau Sumatera (finisher), Landak (bonus range), Badak (knockback), Buaya Muara (stun), serta reduksi damage Kura-kura dan validasi input.
-- **`BaseTest` (5 tests):** Pengujian siklus hidup Base, kalkulasi damage, batas koordinat, upgrade sinkronisasi Turret, dan validasi level spawn.
-- **`MoneyExpTest` (4 tests):** Enkapsulasi transaksi keuangan, validasi input non-positif, serta konsistensi saldo.
-- **`BattleLaneTest` (4 tests):** Pengujian koordinat awal unit, pergerakan tanpa tabrakan silang (*no front crossing*), dan penyerahan reward saat unit mati.
-
-Jalankan pengujian kapan saja dengan:
-```powershell
-.\mvnw.cmd test
+```
+src/main/java/lamana/
+├── Main.java
+├── contract/       (Attackable, Upgradable, SpecialAbility)
+├── model/          (Animal, Base, Turret, MoneyExp, BattleLane)
+├── factory/        (UnitFactory)
+├── controller/     (GameController)
+├── ai/             (EnemyAIController, EnemyDifficulty)
+├── audio/          (BackgroundMusic)
+└── view/           (GameFrame, GamePanel, GameArt, HUD dan kartu unit)
 ```

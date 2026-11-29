@@ -16,7 +16,7 @@ if errorlevel 1 (
 )
 
 if not exist target\classes mkdir target\classes
-javac --release 8 -encoding UTF-8 -d target\classes -sourcepath src\main\java src\main\java\lamana\Main.java
+javac --release 21 -encoding UTF-8 -d target\classes -sourcepath src\main\java src\main\java\lamana\Main.java
 if errorlevel 1 (
     echo Build gagal. Periksa pesan error di atas.
     pause
